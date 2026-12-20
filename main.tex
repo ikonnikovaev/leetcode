@@ -1,14 +1,95 @@
 \documentclass{article}
 \usepackage{graphicx} % Required for inserting images
 
-\title{leetcode}
+\usepackage{listings}
+\usepackage{booktabs}
+\lstset{language=Python, basicstyle=\ttfamily\small, breaklines=true,
+frame=single, columns=fullflexible, keepspaces=true}
+
+\title{LeetCode: solutions and explanations}
 \author{Elena Ikonnikova}
-\date{December 2026}
+\date{}
 
 \begin{document}
 
 \maketitle
 
-\section{Introduction}
+\section{Two Sum (LeetCode 1)}
+
+\textbf{Problem:} Given an array \texttt{nums} and an integer \texttt{target},
+return the indices of the two numbers that add up to \texttt{target}. Exactly one
+solution exists, and the same element cannot be used twice.
+
+\subsection{Approach 1: Brute Force, $O(n^2)$}
+
+Check every pair $(i, j)$. It works, but it is too slow for large inputs, and
+the follow-up asks for better than $O(n^2)$.
+
+\begin{lstlisting}
+class Solution:
+    def twoSum(self, nums: List[int], target: int) -> List[int]:
+        for i in range(len(nums)):
+            for j in range(i + 1, len(nums)):
+                if nums[i] + nums[j] == target:
+                    return [i, j]
+\end{lstlisting}
+
+\subsection{Approach 2: One-Pass Hash Map, $O(n)$ (Optimal)}
+
+\textbf{Key idea:} For each number $x$, the partner we need is
+$\texttt{target} - x$. Instead of searching the array for it ($O(n)$), we store
+every number we have seen in a dictionary and look it up in $O(1)$.
+
+\begin{lstlisting}
+class Solution:
+    def twoSum(self, nums: List[int], target: int) -> List[int]:
+        seen = {}  # maps value -> index
+
+        for i, num in enumerate(nums):
+            complement = target - num
+            if complement in seen:
+                return [seen[complement], i]
+            seen[num] = i
+\end{lstlisting}
+
+\subsection{How It Works}
+
+Trace for \texttt{nums = [2, 7, 11, 15]}, \texttt{target = 9}:
+
+\begin{center}
+\begin{tabular}{@{}cccll@{}}
+\toprule
+$i$ & \texttt{num} & \texttt{complement} & \texttt{seen} (before) & Action \\
+\midrule
+0 & 2 & 7 & \texttt{\{\}}     & 7 not found, store \texttt{\{2: 0\}} \\
+1 & 7 & 2 & \texttt{\{2: 0\}} & 2 found, return \texttt{[0, 1]} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Why It Is Correct}
+
+\begin{itemize}
+  \item \textbf{Check before inserting.} We look up the complement
+        \emph{before} adding the current number to \texttt{seen}, so an element
+        is never paired with itself.
+  \item \textbf{Duplicates work.} For \texttt{nums = [3, 3]} and
+        \texttt{target = 6}, the first 3 is stored. At the second 3, the
+        complement 3 is found at index 0, giving \texttt{[0, 1]}.
+  \item \textbf{No pair is missed.} If a valid pair $(a, b)$ with $a < b$
+        exists, then when we reach $b$, the value $a$ is already in
+        \texttt{seen}, so it is found.
+\end{itemize}
+
+\subsection{Complexity}
+
+\begin{itemize}
+  \item \textbf{Time:} $O(n)$. One pass, with $O(1)$ average-case dictionary
+        operations.
+  \item \textbf{Space:} $O(n)$. In the worst case we store almost every element.
+\end{itemize}
+
+This trades extra memory for speed. The brute force uses $O(1)$ space but
+$O(n^2)$ time.
 
 \end{document}
